@@ -9,20 +9,37 @@
 <body>
 <header class="topbar">
     <div class="brand">AI Email Assistant</div>
-    <div class="badge" th:text="${phase}">Phase 1</div>
+    <div class="badge" th:text="${phase}">Phase 2</div>
 </header>
 
 <main class="container">
     <section class="card">
         <h1>Human-in-the-Loop Gmail &amp; Calendar Assistant</h1>
         <p>
-            Foundation services are running: PostgreSQL + Flyway schema migrations,
-            AES-256-GCM refresh-token encryption, and JPA persistence.
+            Connect your Google account with minimum required scopes to sync recent inbox
+            messages securely. Refresh tokens are encrypted at rest with AES-256-GCM bound
+            to your user ID, and no emails or events are ever created without your approval.
         </p>
+
+        <div class="actions" th:if="${!authenticated}">
+            <a class="btn btn-primary" th:href="@{/oauth2/authorization/google}">
+                Sign in with Google
+            </a>
+        </div>
+
+        <div class="actions" th:if="${authenticated}">
+            <span class="muted">Signed in as <strong th:text="${userEmail}">user@example.com</strong></span>
+            <a class="btn btn-primary" th:href="@{/inbox}">Open Inbox</a>
+            <form th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-secondary">Sign out</button>
+            </form>
+        </div>
+
         <ul class="checklist">
-            <li>Google OAuth2 Sign-In &amp; Gmail Sync (Phase 2)</li>
-            <li>Untrusted-Email LLM Triage &amp; Schema Validation (Phase 3)</li>
-            <li>Calendar Free/Busy Reply Drafts &amp; Human Approval UI (Phase 4)</li>
+            <li>Phase 1: PostgreSQL + Flyway + AES-256-GCM AAD Token Encryption</li>
+            <li>Phase 2: Google OAuth2 Offline Access + Deduplicated Gmail Sync</li>
+            <li>Phase 3: Untrusted-Email LLM Triage &amp; Schema Validation (Next)</li>
+            <li>Phase 4: Calendar Free/Busy Reply Drafts &amp; Human Approval UI</li>
         </ul>
     </section>
 </main>

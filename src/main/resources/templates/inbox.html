@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inbox — AI Email Assistant</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <a th:href="@{/}" class="brand-link">AI Email Assistant</a>
+    </div>
+    <div class="topbar-right">
+        <span class="user-pill" th:text="${userEmail}">user@example.com</span>
+        <form th:action="@{/inbox/sync}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-primary"
+                    th:text="'Sync Last ' + ${maxEmails} + ' Emails'">Sync</button>
+        </form>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-secondary">Sign out</button>
+        </form>
+    </div>
+</header>
+
+<main class="container container-wide">
+    <div class="alert alert-success" th:if="${syncSuccess}" th:text="${syncSuccess}"></div>
+    <div class="alert alert-error" th:if="${syncError}" th:text="${syncError}"></div>
+    <div class="alert alert-warn" th:if="${!hasRefreshToken}">
+        Offline refresh token is missing. Please sign out and sign in again to grant offline access.
+    </div>
+
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h1>Synced Inbox</h1>
+                <p class="muted" th:text="${#lists.size(emails)} + ' email(s) stored'">0 email(s) stored</p>
+            </div>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(emails)}">
+            No emails synced yet. Click <strong>Sync</strong> above to fetch your last
+            <span th:text="${maxEmails}">20</span> inbox emails from Gmail.
+        </div>
+
+        <div class="email-list" th:if="${!#lists.isEmpty(emails)}">
+            <article class="email-row" th:each="email : ${emails}">
+                <div class="email-row-top">
+                    <span class="email-sender" th:text="${email.sender != null ? email.sender : '(Unknown sender)'}">sender@example.com</span>
+                    <span class="email-meta">
+                        <span class="priority-pill"
+                              th:classappend="'priority-' + ${email.priority.name().toLowerCase()}"
+                              th:text="${email.triageStatus.name() == 'PENDING' ? 'PENDING TRIAGE' : email.priority}">
+                            PENDING TRIAGE
+                        </span>
+                        <span class="email-date"
+                              th:text="${email.receivedAt != null ? #temporals.format(email.receivedAt, 'yyyy-MM-dd HH:mm') : ''}">
+                            2026-12-14 12:00
+                        </span>
+                    </span>
+                </div>
+                <div class="email-subject" th:text="${email.subject != null && !email.subject.isEmpty() ? email.subject : '(No subject)'}">
+                    Subject line
+                </div>
+                <p class="email-preview"
+                   th:text="${email.bodyText != null && !email.bodyText.isEmpty() ? #strings.abbreviate(email.bodyText, 220) : email.snippet}">
+                    Preview text...
+                </p>
+            </article>
+        </div>
+    </section>
+</main>
+</body>
+</html>
