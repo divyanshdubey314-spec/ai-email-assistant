@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Email Assistant</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">AI Email Assistant</div>
+    <div class="badge" th:text="${phase}">Phase 1</div>
+</header>
+
+<main class="container">
+    <section class="card">
+        <h1>Human-in-the-Loop Gmail &amp; Calendar Assistant</h1>
+        <p>
+            Foundation services are running: PostgreSQL + Flyway schema migrations,
+            AES-256-GCM refresh-token encryption, and JPA persistence.
+        </p>
+        <ul class="checklist">
+            <li>Google OAuth2 Sign-In &amp; Gmail Sync (Phase 2)</li>
+            <li>Untrusted-Email LLM Triage &amp; Schema Validation (Phase 3)</li>
+            <li>Calendar Free/Busy Reply Drafts &amp; Human Approval UI (Phase 4)</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

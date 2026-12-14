@@ -1,0 +1,4 @@
+app:
+  security:
+    # Deterministic test-only 32-byte key (never use in production).
+    token-encryption-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=

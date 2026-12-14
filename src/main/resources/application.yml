@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: ai-email-assistant
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ai_email_assistant}
+    username: ${POSTGRES_USER:email_assistant}
+    password: ${POSTGRES_PASSWORD:change_me_local_dev_pw}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns schema migrations; Hibernate only validates that entities match the DB schema.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:placeholder-google-client-id}
+            client-secret: ${GOOGLE_CLIENT_SECRET:placeholder-google-client-secret}
+            scope:
+              - openid
+              - email
+              - profile
+              - https://www.googleapis.com/auth/gmail.readonly
+              - https://www.googleapis.com/auth/gmail.compose
+              - https://www.googleapis.com/auth/calendar.freebusy
+              - https://www.googleapis.com/auth/calendar.events
+
+app:
+  security:
+    # Base64-encoded 256-bit (32-byte) AES key for encrypting OAuth refresh tokens at rest.
+    # Provide via TOKEN_ENCRYPTION_KEY env var in all non-test environments.
+    token-encryption-key: ${TOKEN_ENCRYPTION_KEY:}
+  sync:
+    max-emails: ${SYNC_MAX_EMAILS:20}
+  llm:
+    api-key: ${LLM_API_KEY:}
+
+logging:
+  level:
+    root: INFO
+    com.example.aiemailassistant: INFO
+    # Never enable DEBUG on HTTP wire logs or Hibernate parameter bindings in production,
+    # to guarantee full email bodies and tokens never appear in logs.
+    org.hibernate.SQL: WARN
